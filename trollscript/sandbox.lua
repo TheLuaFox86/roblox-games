@@ -3,8 +3,7 @@ function log(txt)
 game.Workspace.Events.Log:FireClient(owner, txt)
 end
 --tsapi--
-tsapi = {}
+tsapi = require(game.Workspace.API.tsapi)
 --[[
-tsapi
 
 ]]--
