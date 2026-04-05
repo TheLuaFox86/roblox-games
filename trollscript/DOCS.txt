@@ -12,7 +12,7 @@ owner : Instance
 returns youre player object
 -----------------------------
 log(output: String): nil
-shows output on top of you as a chat bubble
+shows output in the chat
 
 input(): String
 

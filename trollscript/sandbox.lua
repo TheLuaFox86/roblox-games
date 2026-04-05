@@ -1,4 +1,4 @@
 owner, input = ...
 function log(txt)
-game.ChatService:Chat(owner.Character, txt)
+game.Workspace.Events.Log:FireClient(owner, txt)
 end
