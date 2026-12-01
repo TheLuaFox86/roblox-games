@@ -8,4 +8,4 @@ loadstring([[
     for k, v in pairs({...}) do
         _ENV[k] = v
     end
-]] .. %q)(tsapi, ...)
+]] .. %q)(tsapi, {owneer = owner, input = input, log = log, tsapi = tsapi})
