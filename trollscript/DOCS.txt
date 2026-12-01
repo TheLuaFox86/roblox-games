@@ -1,4 +1,4 @@
-Wellcome to trolscript
+Welcome to Trollscript
 
 currently in Develoupment phase
 
@@ -6,20 +6,34 @@ currently in Develoupment phase
 Rules:
 No Profanity
 (The Log Does Not Censor Please do not curse)
-Trolling Only in your private server
 Abide To The Roblox Community Guidlines
 
 API:
+    globals:
+        function owner(Name, value)    (AKA TSplayer function)
+            a function to interface with the players properties
+            name would be the property ie Health, WalkSpeed, etc
+            if value is nil then it returns the value of that property
+            otherwise it sets it to that value
 
-owner : Instance
+        function log(...): nil
+            same as lua's print
 
-returns youre player object
------------------------------
-log(output: String): nil
-shows output in the chat
+    
+    tsapi (Trollscript API) the trolling library:
 
-input(): String
+        function tsapi.ListPlayers(): table
+            returns a key/value table with the username as the key and value
+            would be the same TSplayer function as owner
+            an example would be
+            ---------------------------------------------------------
+            for username, handle in pairs(tsapi.ListPlayers()) do
+                log("setting health of " .. username .. "to 0")
+                log("health before: " .. handle("Health")) -- an example of getting a value of a property
+                handle("Health", 0) -- an example of setting a value of a property
+                log("health after: " handle("Health"))
+            end
+            log("DONE!)
 
-used to get the info from the input using the io window
-------------------------------
-tsapi (TrollScript Api) (soon)
+
+              
