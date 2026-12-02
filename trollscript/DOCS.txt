@@ -1,15 +1,18 @@
 Welcome to Trollscript
 
-currently in Develoupment phase
+currently in Development phase
 
 
 Rules:
 No Profanity
 (The Log Does Not Censor Please do not curse)
-Abide To The Roblox Community Guidlines
+Abide To The Roblox Community Guidelines
+
 
 API:
+
     globals:
+
         function owner(Name, value)    (AKA TSplayer function)
             a function to interface with the players properties
             name would be the property ie Health, WalkSpeed, etc
@@ -19,7 +22,56 @@ API:
         function log(...): nil
             same as lua's print
 
-    
+        function print(...)
+            alias of log
+
+
+    TSplayer function properties:
+
+        Health
+            gets or sets the player's health
+        Jump
+            gets or sets the player's jump power
+        Speed
+            gets or sets the player's walkspeed
+        Name
+            returns the player's username (read only)
+        Character
+            returns the player's character model (read only)
+        Humanoid
+            returns the player's humanoid (read only)
+        CharacterPosition
+            returns the character's position as a Vector3
+        CharacterOrientation
+            returns the character's orientation as a Vector3
+        CharacterVelocity
+            returns the character's velocity as a Vector3
+        CharacterLookVector
+            returns the character's look vector
+        CharacterForwardVector
+            returns the character's forward vector flattened to the ground plane
+        CharacterRightVector
+            returns the character's right vector flattened to the ground plane
+        CharacterUpVector
+            returns the character's up vector
+        CharacterVelocityX
+            returns the X component of the character's velocity
+        CharacterVelocityY
+            returns the Y component of the character's velocity
+        CharacterVelocityZ
+            returns the Z component of the character's velocity
+        CharacterVelocityMagnitude
+            returns the magnitude of the character's velocity
+        CharacterVelocityUnit
+            returns the velocity as a unit vector
+        CharacterVelocityIsZero
+            returns true if the character is standing still
+        CharacterVelocityIsNotZero
+            returns true if the character is moving
+        CharacterVelocityIsPositive
+            returns true if the character has any velocity
+
+
     tsapi (Trollscript API) the trolling library:
 
         function tsapi.ListPlayers(): table
@@ -28,12 +80,117 @@ API:
             an example would be
             ---------------------------------------------------------
             for username, handle in pairs(tsapi.ListPlayers()) do
-                log("setting health of " .. username .. "to 0")
+                log("setting health of " .. username .. " to 0")
                 log("health before: " .. handle("Health")) -- an example of getting a value of a property
                 handle("Health", 0) -- an example of setting a value of a property
-                log("health after: " handle("Health"))
+                log("health after: " .. handle("Health"))
             end
-            log("DONE!)
+            log("DONE!")
+            ---------------------------------------------------------
+
+        function tsapi.getPlayer(name): TSplayer function
+            returns the TSplayer function for the given username
+            or nil if the player was not found
 
 
-              
+    gui (GUI API) the custom interface library:
+
+        types:
+            the sandbox does not expose Roblox's datatype globals
+            directly, so the gui library provides them:
+                gui.UDim2
+                gui.UDim
+                gui.Color3
+                gui.Vector2
+                gui.Enum
+
+        function gui.new(className, properties, target): handle
+            creates a new gui element of the given class
+            (ie "ScreenGui", "Frame", "TextLabel", "TextButton", "TextBox")
+            properties is a table of property names and values
+            applied to the element on creation
+            target is the player whose screen the gui is
+            created on, defaults to yourself
+            returns a handle to the created element
+
+        handle methods:
+
+            handle:set(prop, value): handle
+                sets a property on the element
+                example: button:set("Text", "Click me")
+
+            handle:get(prop): value
+                gets a property from the element
+                example: local text = button:get("Text")
+
+            handle:parent(otherHandle): handle
+                parents the element under another element
+                call with no argument to send the element
+                back to the player's PlayerGui root
+                example: label:parent(frame)
+
+            handle:destroy(): handle
+                removes the element from the game
+
+        function gui.onClick(handle, callback): boolean
+            registers a callback that runs on the server
+            whenever the element (a button) is clicked
+            example:
+            ---------------------------------------------------------
+            local f = gui.new("ScreenGui")
+            local b = gui.new("TextButton", {
+                Size = gui.UDim2.new(0, 150, 0, 40),
+                Position = gui.UDim2.new(0.5, -75, 0.5, -20),
+                Text = "Click me",
+            })
+            b:parent(f)
+            local n = 0
+            gui.onClick(b, function()
+                n = n + 1
+                b:set("Text", "Clicked " .. n)
+            end)
+            ---------------------------------------------------------
+
+        function gui.onChanged(handle, callback): boolean
+            registers a callback that runs on the server
+            whenever the element (a TextBox) has its text
+            submitted (focus lost)
+            the callback receives the new text as its argument
+
+        function gui.destroyAll(target): nil
+            destroys every gui element your script created
+            on the target player's screen
+            target defaults to yourself
+
+
+    Console commands:
+
+        /help
+            shows the list of commands
+        /save <name>
+            saves the last executed code as <name>
+        /list
+            opens the saved scripts panel
+        /load <name>
+            loads a saved script into the input line
+        /run <name>
+            runs a saved script
+        /delete <name>
+            deletes a saved script
+        /clear
+            clears the console
+        /edit
+            opens the script editor
+
+        anything else is executed as Lua on the server
+
+
+    Notes:
+
+        the console keeps a history of your entered lines,
+        use the up and down arrow keys to cycle through them
+
+        the console caps itself at 200 lines of output
+
+        saved scripts are stored per player and persist
+        between sessions
