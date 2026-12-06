@@ -93,7 +93,7 @@ API:
             or nil if the player was not found
 
 
-    gui (GUI API) the custom interface library:
+    gui (GUI API) the custom window and widget library:
 
         types:
             the sandbox does not expose Roblox's datatype globals
@@ -104,58 +104,84 @@ API:
                 gui.Vector2
                 gui.Enum
 
-        function gui.new(className, properties, target): handle
-            creates a new gui element of the given class
-            (ie "ScreenGui", "Frame", "TextLabel", "TextButton", "TextBox")
-            properties is a table of property names and values
-            applied to the element on creation
-            target is the player whose screen the gui is
-            created on, defaults to yourself
-            returns a handle to the created element
-
-        handle methods:
-
-            handle:set(prop, value): handle
-                sets a property on the element
-                example: button:set("Text", "Click me")
-
-            handle:get(prop): value
-                gets a property from the element
-                example: local text = button:get("Text")
-
-            handle:parent(otherHandle): handle
-                parents the element under another element
-                call with no argument to send the element
-                back to the player's PlayerGui root
-                example: label:parent(frame)
-
-            handle:destroy(): handle
-                removes the element from the game
-
-        function gui.onClick(handle, callback): boolean
-            registers a callback that runs on the server
-            whenever the element (a button) is clicked
+        function gui.window(config): window
+            creates a custom window on your screen with a
+            draggable title bar, close/minimize buttons and a
+            floating show/hide button on the left side of the
+            screen (the button stays visible when the window
+            is hidden)
+            config is a table with optional fields:
+                title: window title text (default "Window")
+                size: gui.UDim2 window size
+                position: gui.UDim2 window position
             example:
             ---------------------------------------------------------
-            local f = gui.new("ScreenGui")
-            local b = gui.new("TextButton", {
-                Size = gui.UDim2.new(0, 150, 0, 40),
-                Position = gui.UDim2.new(0.5, -75, 0.5, -20),
-                Text = "Click me",
-            })
-            b:parent(f)
-            local n = 0
-            gui.onClick(b, function()
-                n = n + 1
-                b:set("Text", "Clicked " .. n)
-            end)
+            local win = gui.window{
+                title = "My UI",
+                size = gui.UDim2.fromOffset(300, 300),
+            }
             ---------------------------------------------------------
+            windows and widgets are destroyed automatically
+            when your script stops, so keep the script running
+            (ie with a wait loop) to keep the window alive
 
-        function gui.onChanged(handle, callback): boolean
-            registers a callback that runs on the server
-            whenever the element (a TextBox) has its text
-            submitted (focus lost)
-            the callback receives the new text as its argument
+        window methods:
+
+            win:label(text, cfg): handle
+                adds a text label, cfg.height sets the height
+                handle:setText(text) changes the text
+
+            win:button(text, onClick, cfg): handle
+                adds a button, onClick runs when it is clicked
+                handle:setText(text) changes the label
+                handle:setEnabled(bool) enables/disables it
+
+            win:textbox(placeholder, onEnter, cfg): handle
+                adds a text box, onEnter(text) runs when the
+                text is submitted (focus lost)
+                handle:setText(text) / handle:getText()
+                handle:clear() empties the box
+
+            win:checkbox(text, onToggle, cfg): handle
+                adds a checkbox, onToggle(state) runs when it
+                changes, cfg.default = true starts it checked
+                handle:set(bool) / handle:get()
+
+            win:slider(text, min, max, default, onChange): handle
+                adds a slider, onChange(value) runs while it is
+                dragged
+                handle:setValue(v) / handle:getValue()
+
+            win:image(imageId, cfg): handle
+                adds an image, handle:setImage(id) changes it
+
+            win:progress(text, cfg): handle
+                adds a progress bar, handle:setValue(fraction)
+                sets it to 0-1
+
+            win:title(text) renames the window
+            win:show() / win:hide() / win:toggle()
+                shows/hides the window body
+            win:clear() removes all widgets
+            win:destroy() removes the window and its button
+
+        all widget handles also support:
+            handle:setVisible(bool)
+                shows or hides the widget
+            handle:destroy()
+                removes the widget from the window
+
+        example:
+        ---------------------------------------------------------
+        local win = gui.window{title = "Counter"}
+        local n = 0
+        local lbl = win:label("Clicked 0 times")
+        win:button("Click me", function()
+            n = n + 1
+            lbl:setText("Clicked " .. n .. " times")
+        end)
+        while true do wait(1) end -- keep the window alive
+        ---------------------------------------------------------
 
         function gui.destroyAll(target): nil
             destroys every gui element your script created
